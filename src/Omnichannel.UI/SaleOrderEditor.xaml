@@ -1,0 +1,102 @@
+<Window x:Class="Omnichannel.UI.SaleOrderEditor"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Yeni sipariş" Width="780" Height="650" MinWidth="710" MinHeight="570"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource AppWindow}"
+        Closing="PreventCloseWhileSaving">
+    <Grid Margin="20">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <TextBlock x:Name="Heading" Text="Yeni sipariş" Style="{StaticResource DisplayTitle}" Margin="0,0,0,12"/>
+        <Grid x:Name="ContentPanel" Grid.Row="1">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <Label Content="Müşteri adı" Target="{Binding ElementName=CustomerName}" Padding="0,0,0,4"/>
+                    <TextBox x:Name="CustomerName" MaxLength="200" Margin="0,0,0,7"/>
+                    <Label Content="Harici sipariş kimliği (isteğe bağlı)" Target="{Binding ElementName=ExternalId}" Padding="0,0,0,4"/>
+                    <TextBox x:Name="ExternalId" MaxLength="128"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Satış kanalı" Margin="0,0,0,4"/>
+                    <ListBox x:Name="Channels" SelectedValuePath="Channel" DisplayMemberPath="Label"
+                             AutomationProperties.Name="Satış kanalı" ItemContainerStyle="{StaticResource ThemeChoiceItem}"
+                             Background="{DynamicResource TransparentBrush}" BorderThickness="0">
+                        <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                    </ListBox>
+                    <Border x:Name="ConversationChannelBadge" Visibility="Collapsed" CornerRadius="5" Padding="10,5"
+                            HorizontalAlignment="Left" Margin="0,2,0,0">
+                        <TextBlock x:Name="ConversationChannelLabel" FontWeight="SemiBold"/>
+                    </Border>
+                    <TextBlock x:Name="ConfirmationHint" Text="Onay mesajı bu sohbete gönderim için sıraya alınır."
+                               Visibility="Collapsed" TextWrapping="Wrap" Margin="3,9,3,0"
+                               Foreground="{DynamicResource TextMuted}"/>
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" Padding="{StaticResource CompactPadding}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Ürün seç" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBox DockPanel.Dock="Top" x:Name="Search" TextChanged="FilterProducts" Margin="0,0,0,6"
+                                 AutomationProperties.Name="Ürün veya SKU ara" ToolTip="Ürün veya SKU ara"/>
+                        <DockPanel DockPanel.Dock="Bottom" Margin="0,7,0,0">
+                            <Button DockPanel.Dock="Right" Content="Kalem ekle" Click="AddLine" Margin="8,0,0,0"/>
+                            <Label DockPanel.Dock="Left" Content="Adet" Target="{Binding ElementName=Quantity}" Padding="0,0,7,0"
+                                   VerticalAlignment="Center"/>
+                            <TextBox x:Name="Quantity" Text="1" MaxLength="10"/>
+                        </DockPanel>
+                        <ListBox x:Name="Products" AutomationProperties.Name="Stoktaki ürünler" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource TextMuted}" FontSize="12" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="{StaticResource CompactPadding}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Sipariş kalemleri" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <DockPanel DockPanel.Dock="Bottom" Margin="0,7,0,0">
+                            <TextBlock x:Name="Total" DockPanel.Dock="Right" Style="{StaticResource NumericText}" FontWeight="SemiBold" FontSize="18"/>
+                            <TextBlock Text="Tahmini toplam" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="Lines">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="0,6">
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" Content="Kaldır" Click="RemoveLine"
+                                                            Padding="7,3" MinHeight="25" Margin="8,0,0,0"/>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource TextMuted}" FontSize="12" Margin="0,3,0,0"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <TextBlock x:Name="NoLines" Text="Siparişe ürün ekleyin." Foreground="{DynamicResource TextMuted}" Margin="0,7,0,0"/>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+                <Button Content="Vazgeç" IsCancel="True" Margin="0,0,8,0"/>
+                <Button x:Name="SaveButton" Content="Siparişi kaydet" Click="SaveOrder" Style="{StaticResource PrimaryButton}" IsEnabled="False"/>
+            </StackPanel>
+            <TextBlock x:Name="Status" Foreground="{DynamicResource CriticalStockText}" TextWrapping="Wrap"
+                       VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+        </DockPanel>
+    </Grid>
+</Window>
